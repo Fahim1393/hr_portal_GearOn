@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Records - GearOn Bangladesh</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .records-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            height: calc(100vh - 180px);
+        }
+        .employee-sidebar {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #eaeaea;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .record-view {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #eaeaea;
+            overflow-y: auto;
+            padding: 30px;
+            position: relative;
+        }
+        .emp-list-item {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 8px;
+        }
+        .emp-list-item:hover { background: #f8fafc; }
+        .emp-list-item.active { background: #09094e; color: white; }
+        .emp-list-item h4 { margin: 0; font-size: 14px; }
+        .emp-list-item p { margin: 2px 0; font-size: 11px; opacity: 0.8; }
+
+        .record-section { margin-bottom: 40px; }
+        .record-section h3 { 
+            color: #09094e; 
+            border-bottom: 2px solid #09094e; 
+            padding-bottom: 8px; 
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .data-table th { background: #f8fafc; text-align: left; padding: 10px; border-bottom: 2px solid #eee; color: #09094e; }
+        .data-table td { padding: 10px; border-bottom: 1px solid #eee; }
+
+        .btn-print-record {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: #c02026;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        @media print {
+            .header, .employee-sidebar, .btn-print-record { display: none !important; }
+            .record-view { position: static; width: 100%; border: none; box-shadow: none; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body class="dark-module">
+    <div class="container">
+        <header class="header">
+            <h1 class="bank-title">GEARON BANGLADESH - PORTAL</h1>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="index.html"><i class="fas fa-arrow-left"></i> Dashboard</a></li>
+                    <li class="nav-item active"><a href="records.html"><i class="fas fa-folder-open"></i> Employee Records</a></li>
+                    <li class="nav-item" style="margin-left: auto;"><a href="#" onclick="PortalFeatures.logout()" style="color:#ff4757;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <div class="records-layout">
+                <!-- Sidebar: Employee List -->
+                <div class="employee-sidebar">
+                    <h3 style="color: #09094e; margin-bottom: 20px; font-size: 18px;">Select Employee</h3>
+                    <div id="employeeList">
+                        <!-- Injected -->
+                    </div>
+                </div>
+
+                <!-- Main View: Records -->
+                <div class="record-view" id="recordView">
+                    <div id="welcomeMessage" style="text-align: center; padding: 100px 20px; color: #888;">
+                        <i class="fas fa-id-card" style="font-size: 60px; margin-bottom: 20px; opacity: 0.2;"></i>
+                        <p>Select an employee from the left to view their complete organizational records.</p>
+                    </div>
+                    <div id="recordContent" style="display: none;">
+                        <button class="btn-print-record" onclick="window.print()">
+                            <i class="fas fa-print"></i> Print Records
+                        </button>
+                        
+                        <div style="margin-bottom: 30px;">
+                            <h2 id="viewEmpName" style="color: #09094e; margin: 0;">Employee Name</h2>
+                            <p id="viewEmpDetails" style="color: #666; margin: 5px 0;">ID: U1 | Designation | Department</p>
+                        </div>
+
+                        <!-- Attendance Section -->
+                        <div class="record-section">
+                            <h3><i class="fas fa-clock"></i> Attendance History</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Check In</th>
+                                        <th>Check Out</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Task Section -->
+                        <div class="record-section">
+                            <h3><i class="fas fa-tasks"></i> Task Performance</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Task Title</th>
+                                        <th>Deadline</th>
+                                        <th>Status</th>
+                                        <th>Created By</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="taskTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- KPI Section -->
+                        <div class="record-section">
+                            <h3><i class="fas fa-chart-line"></i> KPI Evaluations</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Month</th>
+                                        <th>Metric</th>
+                                        <th>Target</th>
+                                        <th>Achieved</th>
+                                        <th>Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kpiTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="portal-features.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            PortalFeatures.checkAuth();
+            const user = PortalFeatures.getCurrentUser();
+            if (user.department !== 'HR') {
+                window.location.href = 'index.html';
+                return;
+            }
+            renderEmployeeList();
+        });
+
+        function renderEmployeeList() {
+            const users = PortalFeatures.getUsers();
+            const list = document.getElementById('employeeList');
+            list.innerHTML = '';
+            
+            users.forEach(u => {
+                const div = document.createElement('div');
+                div.className = 'emp-list-item';
+                div.onclick = () => selectEmployee(u.id, div);
+                div.innerHTML = `
+                    <h4>${u.name}</h4>
+                    <p>${u.id.toUpperCase()} | ${u.role}</p>
+                    <p>${u.department}</p>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function selectEmployee(userId, element) {
+            document.querySelectorAll('.emp-list-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            
+            const user = PortalFeatures.getUsers().find(u => u.id === userId);
+            document.getElementById('welcomeMessage').style.display = 'none';
+            document.getElementById('recordContent').style.display = 'block';
+            
+            document.getElementById('viewEmpName').textContent = user.name;
+            document.getElementById('viewEmpDetails').textContent = `ID: ${user.id.toUpperCase()} | ${user.role} | ${user.department}`;
+            
+            // Render Data
+            renderAttendance(userId);
+            renderTasks(userId);
+            renderKPIs(userId);
+        }
+
+        function renderAttendance(userId) {
+            const att = PortalFeatures.getAttendance().filter(a => a.userId === userId);
+            const body = document.getElementById('attTableBody');
+            body.innerHTML = att.length ? '' : '<tr><td colspan="4" style="text-align:center;">No records found</td></tr>';
+            att.forEach(a => {
+                body.innerHTML += `
+                    <tr>
+                        <td>${a.date}</td>
+                        <td>${a.checkIn}</td>
+                        <td>${a.checkOut || 'In Progress'}</td>
+                        <td>${a.checkOut ? '<span style="color:green;">Completed</span>' : '<span style="color:orange;">Active</span>'}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderTasks(userId) {
+            const tasks = PortalFeatures.getTasks().filter(t => t.assignedToId === userId);
+            const body = document.getElementById('taskTableBody');
+            body.innerHTML = tasks.length ? '' : '<tr><td colspan="4" style="text-align:center;">No tasks found</td></tr>';
+            tasks.forEach(t => {
+                body.innerHTML += `
+                    <tr>
+                        <td>${t.title}</td>
+                        <td>${t.dueDate}</td>
+                        <td style="text-transform: capitalize;">${t.status}</td>
+                        <td>${t.assignedBy}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderKPIs(userId) {
+            const kpis = PortalFeatures.getKPIs().filter(k => k.userId === userId);
+            const body = document.getElementById('kpiTableBody');
+            body.innerHTML = kpis.length ? '' : '<tr><td colspan="5" style="text-align:center;">No evaluations found</td></tr>';
+            kpis.forEach(k => {
+                body.innerHTML += `
+                    <tr>
+                        <td>${k.month}</td>
+                        <td>${k.metric}</td>
+                        <td>${k.target}</td>
+                        <td>${k.achieved}</td>
+                        <td style="font-weight:bold; color:#09094e;">${k.score}%</td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

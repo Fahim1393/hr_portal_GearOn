@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GearOn Bangladesh - Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark-module">
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <h1 class="bank-title">GEARON BANGLADESH - PORTAL</h1>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li class="nav-item active"><a href="index.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li class="nav-item" style="margin-left: auto;"><a href="#" onclick="PortalFeatures.logout()" style="color:#ff4757;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh;">
+            
+            <div class="services-dashboard" style="width: 100%; max-width: 900px;">
+                <div class="services-header">
+                    <div class="user-profile-widget">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                            <div class="status-indicator" id="userStatusDot"></div>
+                        </div>
+                        <div class="user-details-widget">
+                            <h3 id="serviceUserName">User Name</h3>
+                            <p id="serviceUserRole">Role</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="services-grid-container">
+                    <h4 class="services-title">Services</h4>
+                    <div class="services-grid">
+                        <a href="attendance.html" class="service-item">
+                            <div class="service-icon-bg">
+                                <i class="fas fa-clock service-icon"></i>
+                            </div>
+                            <span>Attendance</span>
+                        </a>
+                        <a href="tasks.html" class="service-item">
+                            <div class="service-icon-bg">
+                                <i class="fas fa-tasks service-icon"></i>
+                            </div>
+                            <span>Task Manager</span>
+                        </a>
+                        <a href="kpis.html" class="service-item">
+                            <div class="service-icon-bg">
+                                <i class="fas fa-chart-line service-icon"></i>
+                            </div>
+                            <span>KPI Tracking</span>
+                        </a>
+                        <a href="records.html" class="service-item" id="hrRecordsBtn" style="display: none;">
+                            <div class="service-icon-bg" style="background-color: #3d1c1c;">
+                                <i class="fas fa-folder-open service-icon" style="color: #ff4757;"></i>
+                            </div>
+                            <span style="color: #ff4757;">Records</span>
+                        </a>
+                        <a href="notices.html" class="service-item">
+                            <div class="service-icon-bg" style="background-color: #1e3a8a;">
+                                <i class="fas fa-bullhorn service-icon" style="color: #60a5fa;"></i>
+                            </div>
+                            <span style="color: #60a5fa;">Notices</span>
+                        </a>
+                        <a href="chat.html" class="service-item">
+                            <div class="service-icon-bg">
+                                <i class="fas fa-comments service-icon"></i>
+                            </div>
+                            <span>Global Chat</span>
+                        </a>
+                        <a href="directory.html" class="service-item">
+                            <div class="service-icon-bg">
+                                <i class="fas fa-address-book service-icon"></i>
+                            </div>
+                            <span>Directory</span>
+                        </a>
+                        <a href="applications.html" class="service-item">
+                            <div class="service-icon-bg" style="background-color: #5b21b6;">
+                                <i class="fas fa-file-alt service-icon" style="color: #a78bfa;"></i>
+                            </div>
+                            <span style="color: #a78bfa;">Applications</span>
+                        </a>
+                        <a href="approvals.html" class="service-item" id="hrApprovalsBtn" style="display: none;">
+                            <div class="service-icon-bg" style="background-color: #065f46; position: relative;">
+                                <i class="fas fa-user-check service-icon" style="color: #34d399;"></i>
+                                <span id="dashApprovalBadge" style="display: none; position: absolute; top: -5px; right: -5px; background: #c02026; color: white; padding: 2px 6px; border-radius: 10px; font-size: 10px;">0</span>
+                            </div>
+                            <span style="color: #34d399;">Approvals</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer" style="margin-top: auto; padding: 20px; background-color: #111; color: #888; text-align: center;">
+            <p>GearOn Bangladesh © 2026. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="portal-features.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof PortalFeatures === 'undefined') {
+                console.error('PortalFeatures not loaded');
+                return;
+            }
+            PortalFeatures.checkAuth();
+            
+            // Populate Service UI User Name
+            const currentUser = PortalFeatures.getCurrentUser();
+            if(currentUser) {
+                document.getElementById('serviceUserName').textContent = currentUser.name;
+                document.getElementById('serviceUserRole').textContent = currentUser.role + ' - ' + currentUser.department;
+                
+                // Show HR specific buttons
+                if(currentUser.department === 'HR') {
+                    const hrRec = document.getElementById('hrRecordsBtn');
+                    const hrApp = document.getElementById('hrApprovalsBtn');
+                    if(hrRec) hrRec.style.display = 'flex';
+                    if(hrApp) hrApp.style.display = 'flex';
+                    
+                    // Check for pending items (Users + Applications)
+                    try {
+                        const pendingUsers = PortalFeatures.getPendingUsers() || [];
+                        const pendingApps = (PortalFeatures.getAllApplications() || []).filter(a => a && a.status === 'Pending');
+                        const totalPending = pendingUsers.length + pendingApps.length;
+                        
+                        if (totalPending > 0) {
+                            const badge = document.getElementById('dashApprovalBadge');
+                            if (badge) {
+                                badge.textContent = totalPending;
+                                badge.style.display = 'block';
+                            }
+                        }
+                    } catch (e) { console.error('Badge logic failed:', e); }
+                }
+
+                // Office Presence Indicator
+                if (PortalFeatures.isUserCheckedIn(currentUser.id)) {
+                    document.getElementById('userStatusDot').classList.add('online');
+                }
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>

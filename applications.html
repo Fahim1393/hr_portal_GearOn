@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applications - GearOn Bangladesh</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .app-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        .app-form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #eaeaea;
+            height: fit-content;
+        }
+        .app-history-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #eaeaea;
+        }
+        .form-title {
+            color: #09094e;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-declined { background: #f8d7da; color: #721c24; }
+        
+        .history-list {
+            margin-top: 20px;
+        }
+        .history-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .app-info h4 { margin: 0; color: #09094e; }
+        .app-info p { margin: 2px 0; font-size: 12px; color: #666; }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            height: 100px;
+            margin-top: 5px;
+            resize: none;
+            outline: none;
+        }
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            margin-top: 5px;
+            outline: none;
+        }
+        .btn-submit-app {
+            background: #09094e;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit-app:hover { background: #151540; }
+    </style>
+</head>
+<body class="dark-module">
+    <div class="container">
+        <header class="header">
+            <h1 class="bank-title">GEARON BANGLADESH - PORTAL</h1>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="index.html"><i class="fas fa-arrow-left"></i> Dashboard</a></li>
+                    <li class="nav-item active"><a href="applications.html"><i class="fas fa-file-alt"></i> Applications</a></li>
+                    <li class="nav-item" style="margin-left: auto;"><a href="#" onclick="PortalFeatures.logout()" style="color:#ff4757;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-content" style="display: block; width: 100%; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <div>
+                    <h2 class="dark-module-title" style="border:none; margin:0;">Application Center</h2>
+                    <p style="color: #64748b; font-size: 14px;">Submit and track your official requests and applications</p>
+                </div>
+                <button class="btn-primary" style="padding: 12px 25px; border-radius: 6px;" onclick="document.getElementById('appModal').style.display='flex'">
+                    <i class="fas fa-plus"></i> New Application Request
+                </button>
+            </div>
+
+            <div class="app-history-card" style="width: 100%; background: white; border-radius: 12px; padding: 30px; border: 1px solid #eaeaea; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; margin-bottom: 20px;">
+                    <h3 style="margin: 0; color: #09094e; font-size: 20px;"><i class="fas fa-history"></i> Recent Application History</h3>
+                    <div style="color: #64748b; font-size: 12px;">Review the status of your submitted requests</div>
+                </div>
+                
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f8fafc;">
+                            <th style="text-align: left; padding: 15px; border-bottom: 2px solid #e2e8f0; color: #09094e;">Request Type</th>
+                            <th style="text-align: left; padding: 15px; border-bottom: 2px solid #e2e8f0; color: #09094e;">Reason / Details</th>
+                            <th style="text-align: left; padding: 15px; border-bottom: 20px solid #e2e8f0; color: #09094e; display:none;">-</th> <!-- Spacer -->
+                            <th style="text-align: left; padding: 15px; border-bottom: 2px solid #e2e8f0; color: #09094e;">Submitted Date</th>
+                            <th style="text-align: left; padding: 15px; border-bottom: 20px solid #e2e8f0; color: #09094e; display:none;">-</th> <!-- Spacer -->
+                            <th style="text-align: center; padding: 15px; border-bottom: 20px solid #e2e8f0; color: #09094e; width: 150px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyList">
+                        <!-- Applications injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Application Modal -->
+    <div class="modal dark-modal" id="appModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000;">
+        <div class="modal-content" style="background: white; padding: 40px; border-radius: 12px; width: 100%; max-width: 600px; position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+                <h2 style="margin: 0; color: #09094e;"><i class="fas fa-file-signature"></i> New Application</h2>
+                <button onclick="document.getElementById('appModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+            
+            <form id="applicationForm" onsubmit="handleAppSubmit(event)">
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Select Application Type</label>
+                    <select id="appType" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option value="Leave Request">Leave Request</option>
+                        <option value="Salary Certificate">Salary Certificate</option>
+                        <option value="NOC Request">NOC Request</option>
+                        <option value="Official Asset">Official Asset Request</option>
+                        <option value="Expense Reimbursement">Expense Reimbursement</option>
+                        <option value="Other">Other Official Request</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #333;">Detailed Reason / Description</label>
+                    <textarea id="appReason" style="width: 100%; height: 150px; padding: 12px; border: 1px solid #ddd; border-radius: 6px; resize: none;" placeholder="Provide all necessary details for your request..." required></textarea>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button type="button" class="btn-secondary" style="flex: 1; padding: 12px; border-radius: 6px; cursor: pointer;" onclick="document.getElementById('appModal').style.display='none'">Cancel</button>
+                    <button type="submit" class="btn-primary" style="flex: 2; padding: 12px; border-radius: 6px; cursor: pointer;">Submit Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    </div>
+
+    <script src="portal-features.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            PortalFeatures.checkAuth();
+            renderHistory();
+        });
+
+        function renderHistory() {
+            const apps = PortalFeatures.getUserApplications();
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+
+            if (apps.length === 0) {
+                list.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #888; padding: 40px;">No applications found in your history.</td></tr>';
+                return;
+            }
+
+            // Show newest first
+            apps.reverse().forEach(app => {
+                const statusColor = app.status === 'Approved' ? '#27ae60' : (app.status === 'Declined' ? '#ff4757' : '#f39c12');
+                
+                list.innerHTML += `
+                    <tr>
+                        <td style="padding: 15px; border-bottom: 1px solid #eee;">
+                            <div style="font-weight: bold; color: #09094e;">${app.type}</div>
+                        </td>
+                        <td style="padding: 15px; border-bottom: 1px solid #eee; color: #666; font-size: 13px;">
+                            ${app.reason.substring(0, 80)}${app.reason.length > 80 ? '...' : ''}
+                        </td>
+                        <td style="padding: 15px; border-bottom: 1px solid #eee; color: #64748b; font-size: 13px;">
+                            <i class="far fa-calendar-alt"></i> ${app.date}
+                        </td>
+                        <td style="padding: 15px; border-bottom: 1px solid #eee; text-align: center;">
+                            <span style="background: ${statusColor}15; color: ${statusColor}; padding: 6px 15px; border-radius: 20px; font-size: 11px; font-weight: bold; text-transform: uppercase;">
+                                ${app.status}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function handleAppSubmit(event) {
+            event.preventDefault();
+            const appData = {
+                type: document.getElementById('appType').value,
+                reason: document.getElementById('appReason').value
+            };
+            
+            const result = PortalFeatures.submitApplication(appData);
+            if (result.success) {
+                alert(result.message);
+                document.getElementById('applicationForm').reset();
+                renderHistory();
+            } else {
+                alert(result.message);
+            }
+        }
+    </script>
+</body>
+</html>

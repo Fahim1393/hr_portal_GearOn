@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance - GearOn Bangladesh</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .clock-widget {
+            background-color: #09094e;
+            color: #fff;
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .clock {
+            font-size: 48px;
+            font-weight: bold;
+            color: #00a8ff;
+            margin-bottom: 20px;
+        }
+        .date {
+            font-size: 18px;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+        .btn-check-in {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+            transition: transform 0.2s;
+        }
+        .btn-check-out {
+            background: linear-gradient(135deg, #dc3545 0%, #ff4757 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+            transition: transform 0.2s;
+        }
+        .btn-check-in:hover, .btn-check-out:hover {
+            transform: scale(1.05);
+        }
+        .attendance-history {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid #eaeaea;
+        }
+        .att-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #eaeaea;
+        }
+        .att-table th, .att-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eaeaea;
+        }
+        .att-table th {
+            background-color: #f5f7fa;
+            color: #09094e;
+        }
+    </style>
+</head>
+<body class="dark-module">
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <h1 class="bank-title">GEARON BANGLADESH - PORTAL</h1>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="index.html"><i class="fas fa-arrow-left"></i> Back to Portal</a></li>
+                    <li class="nav-item active"><a href="attendance.html"><i class="fas fa-clock"></i> Attendance</a></li>
+                    <li class="nav-item"><a href="tasks.html"><i class="fas fa-tasks"></i> Task Manager</a></li>
+                    <li class="nav-item"><a href="kpis.html"><i class="fas fa-chart-line"></i> KPI Tracking</a></li>
+                    <li class="nav-item" style="margin-left: auto;"><a href="#" onclick="PortalFeatures.logout()" style="color:#ff4757;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content" style="display: block; width: 100%; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <div>
+                    <h2 class="dark-module-title" style="border:none; margin:0;">Daily Attendance</h2>
+                    <p style="color: #64748b; font-size: 14px;">Track your check-in and check-out records</p>
+                </div>
+                <div id="liveClockDisplay" style="text-align: right;">
+                    <div id="liveClock" style="font-size: 32px; font-weight: bold; color: #09094e;">00:00:00</div>
+                    <div id="liveDate" style="color: #64748b; font-size: 14px;">Loading...</div>
+                </div>
+            </div>
+            
+            <div class="clock-widget" style="background: white; color: #333; display: flex; justify-content: space-between; align-items: center; padding: 40px; border: 1px solid #eaeaea; margin-bottom: 40px;">
+                <div style="display: flex; gap: 40px; align-items: center;">
+                    <div style="text-align: left;">
+                        <h4 style="color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">System Status</h4>
+                        <div style="font-size: 18px; font-weight: bold; color: #09094e;"><i class="fas fa-signal" style="color: #27ae60;"></i> Online & Active</div>
+                    </div>
+                    <div style="height: 40px; width: 2px; background: #eee;"></div>
+                    <div id="shiftInfo">
+                        <h4 style="color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">Your Shift</h4>
+                        <div style="font-size: 18px; font-weight: bold; color: #09094e;"><i class="far fa-clock"></i> 09:00 AM - 06:00 PM</div>
+                    </div>
+                </div>
+                
+                <div id="actionArea">
+                    <button class="btn-check-in" id="checkInBtn" onclick="handleCheckIn()" style="padding: 15px 50px; border-radius: 8px;">
+                        <i class="fas fa-sign-in-alt"></i> CHECK IN NOW
+                    </button>
+                    <button class="btn-check-out" id="checkOutBtn" onclick="handleCheckOut()" style="display:none; padding: 15px 50px; border-radius: 8px;">
+                        <i class="fas fa-sign-out-alt"></i> CHECK OUT NOW
+                    </button>
+                </div>
+            </div>
+
+            <div class="attendance-history" style="width: 100%; border: 1px solid #eaeaea; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+                <div style="border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0; color: #09094e; font-size: 20px;"><i class="fas fa-history"></i> My Attendance History</h3>
+                    <div style="color: #64748b; font-size: 12px;">Showing records for the current month</div>
+                </div>
+                <table class="att-table" style="border: none;">
+                    <thead>
+                        <tr style="background: #f8fafc;">
+                            <th style="border-bottom: 2px solid #e2e8f0; font-weight: bold;">Date</th>
+                            <th style="border-bottom: 2px solid #e2e8f0; font-weight: bold;">Check In</th>
+                            <th style="border-bottom: 2px solid #e2e8f0; font-weight: bold;">Check Out</th>
+                            <th style="border-bottom: 2px solid #e2e8f0; font-weight: bold;">Total Hours</th>
+                            <th style="border-bottom: 2px solid #e2e8f0; font-weight: bold;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <!-- History injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="portal-features.js"></script>
+    <script>
+        // Clock Logic
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('liveClock').textContent = now.toLocaleTimeString();
+            document.getElementById('liveDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }, 1000);
+
+        function updateUI() {
+            PortalFeatures.checkAuth();
+            const user = PortalFeatures.getCurrentUser();
+            const records = PortalFeatures.getAttendance();
+            const today = new Date().toLocaleDateString();
+            const myRecords = records.filter(r => r.userId === user.id);
+            const todayRecord = myRecords.find(r => r.date === today);
+            
+            // Toggle Buttons
+            if (todayRecord) {
+                if (!todayRecord.checkOut) {
+                    document.getElementById('checkInBtn').style.display = 'none';
+                    document.getElementById('checkOutBtn').style.display = 'inline-block';
+                } else {
+                    document.getElementById('checkInBtn').style.display = 'none';
+                    document.getElementById('checkOutBtn').style.display = 'none';
+                    document.getElementById('actionArea').innerHTML = '<p style="color: #28a745; font-size: 18px; font-weight: bold;"><i class="fas fa-check-circle"></i> Attendance completed for today.</p>';
+                }
+            }
+            
+            // Populate Table
+            const tbody = document.getElementById('historyBody');
+            tbody.innerHTML = '';
+            myRecords.forEach(r => {
+                const tr = document.createElement('tr');
+                
+                // Calculate Hours
+                let totalHours = '--';
+                if (r.checkIn && r.checkOut) {
+                    const start = new Date(`1970/01/01 ${r.checkIn}`);
+                    const end = new Date(`1970/01/01 ${r.checkOut}`);
+                    const diff = (end - start) / 1000 / 60 / 60;
+                    totalHours = diff.toFixed(2) + ' hrs';
+                }
+
+                const statusColor = r.checkOut ? '#27ae60' : '#f39c12';
+                const statusText = r.checkOut ? 'COMPLETED' : 'IN PROGRESS';
+
+                tr.innerHTML = `
+                    <td><strong>${r.date}</strong></td>
+                    <td><span style="color:#27ae60; font-weight: bold;">${r.checkIn}</span></td>
+                    <td>${r.checkOut ? '<span style="color:#ff4757; font-weight: bold;">'+r.checkOut+'</span>' : '--:--:--'}</td>
+                    <td><span style="font-weight: bold; color: #09094e;">${totalHours}</span></td>
+                    <td><span style="background: ${statusColor}15; color: ${statusColor}; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold;">${statusText}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function handleCheckIn() {
+            const res = PortalFeatures.checkIn();
+            if(res.success) alert(res.message);
+            updateUI();
+        }
+
+        function handleCheckOut() {
+            const res = PortalFeatures.checkOut();
+            if(res.success) alert(res.message);
+            updateUI();
+        }
+
+        window.onload = updateUI;
+    </script>
+</body>
+</html>

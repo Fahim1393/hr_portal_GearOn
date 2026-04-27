@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPI Tracking - GearOn Bangladesh</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .kpi-container {
+            width: 100%;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #eaeaea;
+            transition: transform 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-3px); }
+        
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+        .kpi-header h3 { color: #09094e; margin: 0; font-size: 18px; }
+        
+        .metric-value { font-size: 24px; font-weight: bold; color: #09094e; }
+        .target-label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .progress-container { margin: 20px 0; }
+        .progress-bar-bg { height: 10px; background: #f1f5f9; border-radius: 5px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #c02026, #ff4757); border-radius: 5px; }
+        
+        .score-pill {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #f0fdf4;
+            color: #15803d;
+        }
+        
+        .team-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #eaeaea;
+        }
+        .team-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .team-table th { text-align: left; padding: 15px; background: #f8fafc; color: #09094e; border-bottom: 2px solid #e2e8f0; }
+        .team-table td { padding: 15px; border-bottom: 1px solid #eee; }
+        
+        .update-btn {
+            background: #09094e; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;
+        }
+
+        @media print {
+            .header, .nav-item, #addKpiBtn, .update-btn, .modal { display: none !important; }
+            .container { padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+            .kpi-card, .team-section { box-shadow: none !important; border: 1px solid #eee !important; margin-bottom: 20px !important; }
+            .team-table th { background: #f0f0f0 !important; color: black !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body class="dark-module">
+    <div class="container">
+        <header class="header">
+            <h1 class="bank-title">GEARON BANGLADESH - PORTAL</h1>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="index.html"><i class="fas fa-arrow-left"></i> Dashboard</a></li>
+                    <li class="nav-item"><a href="attendance.html"><i class="fas fa-clock"></i> Attendance</a></li>
+                    <li class="nav-item"><a href="tasks.html"><i class="fas fa-tasks"></i> Tasks</a></li>
+                    <li class="nav-item active"><a href="kpis.html"><i class="fas fa-chart-line"></i> KPI Tracking</a></li>
+                    <li class="nav-item" style="margin-left: auto;"><a href="#" onclick="PortalFeatures.logout()" style="color:#ff4757;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-content" style="display: block; width: 100%; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <div>
+                    <h2 class="dark-module-title" style="border:none; margin:0;">Performance Tracking</h2>
+                    <p style="color: #64748b; font-size: 14px;">Monitor and manage organizational key performance indicators</p>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn-crud" style="background: #64748b; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>
+                    <button class="btn-primary" id="addKpiBtn" style="display:none; padding: 12px 25px; border-radius: 6px;" onclick="document.getElementById('kpiModal').style.display='flex'">
+                        <i class="fas fa-plus"></i> Set New KPI Record
+                    </button>
+                </div>
+            </div>
+            
+            <div class="kpi-grid" id="kpiDashboard">
+                <!-- My KPIs injected here -->
+            </div>
+            
+            <div class="team-section" id="managerSection" style="display:none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; margin-bottom: 20px;">
+                    <h3 style="margin: 0; color: #09094e;"><i class="fas fa-users"></i> Team Performance Overview</h3>
+                    <div style="color: #64748b; font-size: 12px;">Manage monthly targets and achievements</div>
+                </div>
+                <table class="team-table">
+                    <thead>
+                        <tr>
+                            <th>Employee Details</th>
+                            <th>Metric / Month</th>
+                            <th>Target</th>
+                            <th>Achieved</th>
+                            <th>Score (%)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teamKpiBody">
+                        <!-- Team KPIs here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Set KPI Modal -->
+    <div class="modal dark-modal" id="kpiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-chart-line"></i> Set Employee KPI</h2>
+                <button class="close-btn" onclick="document.getElementById('kpiModal').style.display='none'">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Employee</label>
+                    <select id="kpiUser"></select>
+                </div>
+                <div class="form-group">
+                    <label>Month</label>
+                    <input type="month" id="kpiMonth">
+                </div>
+                <div class="form-group">
+                    <label>Metric Description</label>
+                    <input type="text" id="kpiMetric" placeholder="e.g., Code Commits, Leads Generated">
+                </div>
+                <div class="form-group">
+                    <label>Target Value</label>
+                    <input type="number" id="kpiTarget" placeholder="e.g., 50">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-primary" onclick="submitKPI()">Set KPI</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update KPI Modal -->
+    <div class="modal dark-modal" id="updateKpiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Update KPI Progress</h2>
+                <button class="close-btn" onclick="document.getElementById('updateKpiModal').style.display='none'">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="updateKpiId">
+                <div class="form-group">
+                    <label>Achieved Value</label>
+                    <input type="number" id="kpiAchieved">
+                </div>
+                <div class="form-group">
+                    <label>Final Score / Rating (0-100)</label>
+                    <input type="number" id="kpiScore" max="100" min="0">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-primary" onclick="saveKpiUpdate()">Save Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="portal-features.js"></script>
+    <script>
+        function renderKPIs() {
+            PortalFeatures.checkAuth();
+            const user = PortalFeatures.getCurrentUser();
+            const allKpis = PortalFeatures.getKPIs();
+            const myKpis = allKpis.filter(k => k.userId === user.id);
+            
+            // Render My KPIs
+            const dash = document.getElementById('kpiDashboard');
+            dash.innerHTML = '';
+            
+            if(myKpis.length === 0) {
+                dash.innerHTML = '<div class="kpi-card" style="grid-column: 1/-1; text-align: center; color: #64748b;">No KPIs have been assigned to you for this period.</div>';
+            } else {
+                myKpis.forEach(k => {
+                    let progress = (k.achieved / k.target) * 100;
+                    if(progress > 100) progress = 100;
+                    
+                    dash.innerHTML += `
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <h3>${k.metric}</h3>
+                                <span class="score-pill">Rating: ${k.score}%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                                <div>
+                                    <div class="target-label">Achievement</div>
+                                    <div class="metric-value">${k.achieved} <span style="font-size: 14px; font-weight: normal; color: #64748b;">/ ${k.target}</span></div>
+                                </div>
+                                <div style="text-align: right; color: #64748b; font-size: 12px;">
+                                    <i class="far fa-calendar-alt"></i> ${k.month}
+                                </div>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width: ${progress}%"></div>
+                                </div>
+                            </div>
+                            <div style="font-size: 11px; color: #64748b; text-align: right;">
+                                ${progress.toFixed(0)}% Target Achieved
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            // Management Section
+            if(user.department === 'Leadership' || user.department === 'HR' || user.role.includes('Manager')) {
+                document.getElementById('managerSection').style.display = 'block';
+                document.getElementById('addKpiBtn').style.display = 'block';
+                
+                // Populate Users Dropdown
+                const users = PortalFeatures.getUsers();
+                const userSelect = document.getElementById('kpiUser');
+                userSelect.innerHTML = '<option value="">Select Employee</option>';
+                users.forEach(u => {
+                    userSelect.innerHTML += `<option value="${u.id}">${u.name} (${u.department})</option>`;
+                });
+                
+                // Populate Team Table
+                const tbody = document.getElementById('teamKpiBody');
+                tbody.innerHTML = '';
+                allKpis.forEach(k => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>
+                                <div style="font-weight: bold; color: #09094e;">${k.userName}</div>
+                                <div style="font-size: 12px; color: #64748b;">${k.department}</div>
+                            </td>
+                            <td>
+                                <div style="font-weight: bold;">${k.metric}</div>
+                                <div style="font-size: 11px; color: #64748b;">Period: ${k.month}</div>
+                            </td>
+                            <td><span style="font-weight: bold;">${k.target}</span></td>
+                            <td><span style="color: #27ae60; font-weight: bold;">${k.achieved}</span></td>
+                            <td><span class="score-pill">${k.score}%</span></td>
+                            <td>
+                                <button class="update-btn" onclick="openUpdateModal('${k.id}', ${k.achieved}, ${k.score})">
+                                    <i class="fas fa-edit"></i> Update
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+        
+        function submitKPI() {
+            const userId = document.getElementById('kpiUser').value;
+            const month = document.getElementById('kpiMonth').value;
+            const metric = document.getElementById('kpiMetric').value;
+            const target = document.getElementById('kpiTarget').value;
+            
+            if(!userId || !month || !metric || !target) return alert('All fields required');
+            
+            PortalFeatures.addKPI(userId, month, metric, parseInt(target));
+            document.getElementById('kpiModal').style.display = 'none';
+            renderKPIs();
+        }
+        
+        function openUpdateModal(id, achieved, score) {
+            document.getElementById('updateKpiId').value = id;
+            document.getElementById('kpiAchieved').value = achieved;
+            document.getElementById('kpiScore').value = score;
+            document.getElementById('updateKpiModal').style.display = 'flex';
+        }
+        
+        function saveKpiUpdate() {
+            const id = document.getElementById('updateKpiId').value;
+            const achieved = parseInt(document.getElementById('kpiAchieved').value);
+            const score = parseInt(document.getElementById('kpiScore').value);
+            
+            PortalFeatures.updateKPI(id, achieved, score);
+            document.getElementById('updateKpiModal').style.display = 'none';
+            renderKPIs();
+        }
+
+        window.onload = renderKPIs;
+    </script>
+</body>
+</html>

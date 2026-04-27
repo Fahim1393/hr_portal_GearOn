@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - GearOn Bangladesh</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .task-crud-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #eaeaea;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .crud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .crud-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .crud-table th {
+            text-align: left;
+            padding: 15px;
+            background: #f8fafc;
+            color: #09094e;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .crud-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            color: #444;
+        }
+        .crud-table tr:hover { background: #fcfcfc; }
+        
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-todo { background: #f1f5f9; color: #475569; }
+        .status-inprogress { background: #fff7ed; color: #9a3412; }
+        .status-review { background: #f0f9ff; color: #0369a1; }
+        .status-done { background: #f0fdf4; color: #15803d; }
+        
+        .priority-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 10px;
+            text-transform: uppercase;
+        }
+        .priority-high { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .priority-low { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+
+        .action-btns { display: flex; gap: 8px; }
+        .btn-crud {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+        .btn-edit { background: #e2e8f0; color: #475569; }
+        .btn-delete { background: #fee2e2; color: #b91c1c; }
+        .btn-add {
+            background: #09094e; color: white; padding: 10px 20px; font-weight: bold;
+        }
+        .btn-proceed { background: #22c55e; color: white; font-weight: bold; }
+        .btn-submit { background: #3b82f6; color: white; font-weight: bold; }
+        .btn-start { background: #f59e0b; color: white; font-weight: bold; }
+        
+        /* Modal Style */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 500px;
+            max-width: 90%;
+        }
+
+        @media print {
+            .header, .nav-item, .crud-header button, .action-btns, .task-crud-container input { display: none !important; }
+            .container { padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+            .task-crud-container { box-shadow: none !important; border: none !important; padding: 0 !important; }
+            .crud-table { border: 1px solid #eee; }
+            .crud-table th { background: #f0f0f0 !important; color: black !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body class="dark-module">
+    <div class="container">
+        <header class="header">
+            <h1 class="bank-title">GEARON BANGLADESH - PORTAL</h1>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="index.html"><i class="fas fa-arrow-left"></i> Dashboard</a></li>
+                    <li class="nav-item active"><a href="tasks.html"><i class="fas fa-tasks"></i> Task Management</a></li>
+                    <li class="nav-item" style="margin-left: auto;"><a href="#" onclick="PortalFeatures.logout()" style="color:#ff4757;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-content" style="display: block; width: 100%; padding: 20px;">
+            <div class="task-crud-container">
+                <div class="crud-header">
+                    <div>
+                        <h2 style="color: #09094e; margin: 0;">Task Records</h2>
+                        <p style="color: #64748b; font-size: 14px; margin-top: 5px;">Comprehensive CRUD system for assignments</p>
+                    </div>
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div style="position: relative;">
+                            <i class="fas fa-search" style="position: absolute; left: 12px; top: 12px; color: #888;"></i>
+                            <input type="text" id="taskSearch" placeholder="Search tasks..." onkeyup="renderTasks()" style="padding: 10px 10px 10px 35px; border-radius: 6px; border: 1px solid #ddd; width: 200px;">
+                        </div>
+                        <button class="btn-crud" style="background: #64748b; color: white;" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+                        <button class="btn-crud btn-add" id="createTaskBtn" onclick="openTaskModal()"><i class="fas fa-plus"></i> Create New Task</button>
+                    </div>
+                </div>
+
+                <table class="crud-table">
+                    <thead>
+                        <tr>
+                            <th>Task Details</th>
+                            <th>Assigned To</th>
+                            <th>Assigned By</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taskTableBody">
+                        <!-- Dynamic Rows -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Task Modal -->
+    <div class="modal dark-modal" id="taskModal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div class="modal-content" style="background: white; padding: 30px; border-radius: 12px; width: 500px; max-width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">
+                <h2 style="color: #09094e; margin: 0;"><i class="fas fa-plus-circle"></i> Create New Task</h2>
+                <button onclick="document.getElementById('taskModal').style.display='none'" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #444;">Task Title</label>
+                    <input type="text" id="taskTitle" placeholder="Enter task title" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ddd; box-sizing: border-box;">
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #444;">Description</label>
+                    <textarea id="taskDesc" placeholder="Enter task details" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ddd; height: 100px; resize: none; box-sizing: border-box;"></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #444;">Assign To</label>
+                        <select id="taskAssignee" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ddd;">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #444;">Due Date</label>
+                        <input type="date" id="taskDueDate" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ddd;">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: bold; color: #444;">Task Priority</label>
+                    <select id="taskPriority" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ddd;">
+                        <option value="Low">Low Priority</option>
+                        <option value="High">High Priority</option>
+                    </select>
+                </div>
+                <button class="add-task-btn" onclick="submitTask()" style="width: 100%; padding: 15px; font-size: 16px;">Create Task</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="portal-features.js"></script>
+    <script>
+        let editingTaskId = null;
+
+        function openTaskModal(taskId = null) {
+            const users = PortalFeatures.getUsers();
+            const select = document.getElementById('taskAssignee');
+            select.innerHTML = '';
+            users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = `${u.name} (${u.department})`;
+                select.appendChild(opt);
+            });
+
+            if (taskId) {
+                editingTaskId = taskId;
+                const tasks = PortalFeatures.getTasks();
+                const task = tasks.find(t => t.id === taskId);
+                document.getElementById('taskTitle').value = task.title;
+                document.getElementById('taskDesc').value = task.description;
+                document.getElementById('taskAssignee').value = task.assignedToId;
+                document.getElementById('taskDueDate').value = task.dueDate || '';
+                document.getElementById('taskPriority').value = task.priority || 'Low';
+                document.querySelector('#taskModal h2').innerHTML = '<i class="fas fa-edit"></i> Edit Task';
+            } else {
+                editingTaskId = null;
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskDesc').value = '';
+                document.getElementById('taskDueDate').value = '';
+                document.getElementById('taskPriority').value = 'Low';
+                document.querySelector('#taskModal h2').innerHTML = '<i class="fas fa-plus-circle"></i> Create New Task';
+            }
+
+            document.getElementById('taskModal').style.display = 'flex';
+        }
+
+        function submitTask() {
+            const title = document.getElementById('taskTitle').value;
+            const desc = document.getElementById('taskDesc').value;
+            const assigneeId = document.getElementById('taskAssignee').value;
+            const due = document.getElementById('taskDueDate').value;
+            const priority = document.getElementById('taskPriority').value;
+            
+            if(!title || !assigneeId) return alert("Title and Assignee required");
+            
+            const tasks = PortalFeatures.getTasks();
+            const assignee = PortalFeatures.getUsers().find(u => u.id === assigneeId);
+
+            if (editingTaskId) {
+                const index = tasks.findIndex(t => t.id === editingTaskId);
+                if (index !== -1) {
+                    tasks[index].title = title;
+                    tasks[index].description = desc;
+                    tasks[index].assignedToId = assigneeId;
+                    tasks[index].assignedTo = assignee.name;
+                    tasks[index].dueDate = due;
+                    tasks[index].priority = priority;
+                }
+            } else {
+                PortalFeatures.createTask(title, desc, assigneeId, due, priority);
+            }
+            
+            document.getElementById('taskModal').style.display = 'none';
+            renderTasks();
+        }
+        
+        function moveTask(id, status) {
+            PortalFeatures.updateTaskStatus(id, status);
+            renderTasks();
+        }
+
+        function renderTasks() {
+            PortalFeatures.checkAuth();
+            const tasks = PortalFeatures.getTasks();
+            const user = PortalFeatures.getCurrentUser();
+            const tbody = document.getElementById('taskTableBody');
+            const searchQuery = document.getElementById('taskSearch')?.value.toLowerCase() || '';
+            tbody.innerHTML = '';
+
+            const isHR = user.department === 'HR' || user.department === 'Leadership';
+            if (!isHR) {
+                document.getElementById('createTaskBtn').style.display = 'none';
+            }
+
+            // Filter relevant tasks: only tasks assigned to me or assigned BY me
+            let myTasks = tasks.filter(t => t.assignedToId === user.id || t.assignedBy === user.name);
+            
+            // Search Filter
+            if (searchQuery) {
+                myTasks = myTasks.filter(t => 
+                    t.title.toLowerCase().includes(searchQuery) || 
+                    t.assignedTo.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            myTasks.forEach(t => {
+                const tr = document.createElement('tr');
+                const statusClass = 'status-' + t.status.toLowerCase().replace(' ', '');
+                const priorityClass = 'priority-' + (t.priority || 'Low').toLowerCase();
+                
+                let actionButtons = '';
+                const isAssignee = t.assignedToId === user.id;
+
+                // Employee/Assignee Actions
+                if (isAssignee) {
+                    if (t.status === 'todo') {
+                        actionButtons += `<button class="btn-crud btn-start" onclick="moveTask('${t.id}', 'inprogress')">Start</button>`;
+                    } else if (t.status === 'inprogress') {
+                        actionButtons += `<button class="btn-crud btn-submit" onclick="moveTask('${t.id}', 'review')">Submit</button>`;
+                    } else if (t.status === 'done') {
+                        actionButtons += `<span style="color: #22c55e; font-weight: bold; font-size: 12px; margin-right: 10px;"><i class="fas fa-check-circle"></i> Completed</span>`;
+                    } else if (t.status === 'review') {
+                        actionButtons += `<span style="color: #3b82f6; font-size: 12px; margin-right: 10px;">Submitted (Pending Review)</span>`;
+                    }
+                }
+
+                // HR/Leadership/Assigner Actions
+                // Only the person who assigned the task can "Proceed Approval"
+                const isAssigner = t.assignedBy === user.name;
+                
+                if (isHR || isAssigner) {
+                    if (t.status === 'review' && isAssigner) {
+                        actionButtons += `<button class="btn-crud btn-proceed" onclick="moveTask('${t.id}', 'done')">Proceed Approval</button>`;
+                    }
+                    
+                    // Only HR or the Assigner can edit/delete
+                    if (isHR || isAssigner) {
+                        actionButtons += `
+                            <button class="btn-crud btn-edit" onclick="openTaskModal('${t.id}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn-crud btn-delete" onclick="deleteTask('${t.id}')"><i class="fas fa-trash"></i></button>
+                        `;
+                    }
+                }
+
+                tr.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            <div style="font-weight: bold; color: #09094e;">${t.title}</div>
+                            <span class="priority-badge ${priorityClass}">${t.priority || 'Low'}</span>
+                        </div>
+                        <div style="font-size: 12px; color: #666; margin-top: 4px;">${t.description}</div>
+                    </td>
+                    <td>${t.assignedTo}</td>
+                    <td>${t.assignedBy || 'Admin'}</td>
+                    <td>${t.dueDate || 'No Date'}</td>
+                    <td><span class="status-pill ${statusClass}">${t.status}</span></td>
+                    <td>
+                        <div class="action-btns">
+                            ${actionButtons}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteTask(id) {
+            if(confirm('Are you sure you want to delete this task?')) {
+                const tasks = PortalFeatures.getTasks();
+                const filtered = tasks.filter(t => t.id !== id);
+                localStorage.setItem('portal_tasks', JSON.stringify(filtered));
+                renderTasks();
+            }
+        }
+
+        window.onload = renderTasks;
+    </script>
+</body>
+</html>

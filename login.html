@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - GearOn Bangladesh</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body.dark-module {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            margin: 0;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+        .login-container {
+            background: white;
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .login-header {
+            margin-bottom: 35px;
+        }
+        .login-header h2 {
+            color: #09094e;
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .login-header p {
+            color: #64748b;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            color: #1e293b;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #0f172a;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .form-group input:focus {
+            background-color: #fff;
+            border-color: #09094e;
+            box-shadow: 0 0 0 4px rgba(9, 9, 78, 0.05);
+        }
+        .btn-login {
+            background: #c02026;
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-login:hover {
+            background: #a01a20;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 15px rgba(192, 32, 38, 0.2);
+        }
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        .toggle-link {
+            display: block;
+            margin-top: 25px;
+            color: #09094e;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .toggle-link:hover {
+            color: #c02026;
+        }
+        .login-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body class="dark-module">
+    <div class="login-container">
+        <!-- Login View -->
+        <div id="loginView">
+            <div class="login-header">
+                <h2>GearOn Bangladesh</h2>
+                <p>Welcome back! Please enter your details.</p>
+            </div>
+            <div class="form-group">
+                <label>User ID</label>
+                <input type="text" id="loginId" placeholder="Enter your official ID">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="••••••••">
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; cursor: pointer;">
+                    <input type="checkbox" style="width: auto;"> Remember me
+                </label>
+                <a href="#" style="font-size: 13px; color: #09094e; text-decoration: none; font-weight: 600;">Forgot Password?</a>
+            </div>
+            <button class="btn-login" onclick="handleLogin()">Sign In to Portal <i class="fas fa-arrow-right"></i></button>
+            <a href="#" class="toggle-link" onclick="toggleView('register')">Don't have an account? Request access</a>
+        </div>
+
+        <!-- Register View -->
+        <div id="registerView" style="display: none;">
+            <div class="login-header">
+                <h2>Request Access</h2>
+                <p>New employee registration for portal access</p>
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="regName" placeholder="Legal Full Name">
+            </div>
+            <div class="form-group">
+                <label>Desired User ID</label>
+                <input type="text" id="regId" placeholder="e.g., u26">
+            </div>
+            <div class="form-group">
+                <label>Job Designation</label>
+                <input type="text" id="regRole" placeholder="Current Role">
+            </div>
+            <div class="form-group">
+                <label>Department</label>
+                <select id="regDept">
+                    <option value="Leadership">Leadership (MD/CEO/CBO/CTO)</option>
+                    <option value="R&D">Research & Development (R&D)</option>
+                    <option value="Tech">Technical Department (Tech)</option>
+                    <option value="B2B">Business to Business (B2B)</option>
+                    <option value="Videography">Videography</option>
+                    <option value="Design">Creative Design</option>
+                    <option value="Social Media">Social Media Management</option>
+                    <option value="Office Staff">General Office Staff</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="regPass" placeholder="Minimum 6 characters">
+            </div>
+            <button class="btn-login" onclick="handleRegister()">Submit Request <i class="fas fa-user-plus"></i></button>
+            <a href="#" class="toggle-link" onclick="toggleView('login')">Already a member? Sign in</a>
+        </div>
+
+        <div class="login-footer">
+            GearOn Bangladesh © 2026. All rights reserved.
+        </div>
+    </div>
+
+    <script src="portal-features.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('currentUser')) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        function toggleView(view) {
+            const loginView = document.getElementById('loginView');
+            const registerView = document.getElementById('registerView');
+            if (view === 'register') {
+                loginView.style.display = 'none';
+                registerView.style.display = 'block';
+            } else {
+                loginView.style.display = 'block';
+                registerView.style.display = 'none';
+            }
+        }
+
+        function handleLogin() {
+            const id = document.getElementById('loginId').value;
+            const pass = document.getElementById('loginPass').value;
+            
+            if (!id || !pass) {
+                alert('Please enter both ID and Password');
+                return;
+            }
+            
+            const result = PortalFeatures.login(id, pass);
+            if(result.success) {
+                window.location.href = 'index.html';
+            } else {
+                alert(result.message);
+            }
+        }
+
+        function handleRegister() {
+            const userData = {
+                id: document.getElementById('regId').value,
+                name: document.getElementById('regName').value,
+                role: document.getElementById('regRole').value,
+                email: document.getElementById('regEmail').value,
+                department: document.getElementById('regDept').value,
+                password: document.getElementById('regPass').value,
+                phone: 'N/A' // Default value for phone
+            };
+            
+            if (!userData.id || !userData.name || !userData.password) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const result = PortalFeatures.register(userData);
+            if (result.success) {
+                alert('Registration submitted! Please wait for HR approval.');
+                toggleView('login');
+            } else {
+                alert(result.message);
+            }
+        }
+    </script>
+</body>
+</html>

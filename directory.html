@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Directory - GearOn Bangladesh</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .page-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .directory-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .filter-group select {
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            color: #333;
+            outline: none;
+        }
+        
+        .directory-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+        
+        .employee-card-horizontal {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+        .employee-card-horizontal:hover {
+            transform: translateX(5px);
+            border-color: #09094e;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+        }
+        
+        .emp-main-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1.5;
+        }
+        .emp-profile-img {
+            width: 55px;
+            height: 55px;
+            background: #f0f2f5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #09094e;
+            font-weight: bold;
+            font-size: 18px;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .emp-details h3 {
+            margin: 0;
+            color: #09094e;
+            font-size: 17px;
+        }
+        .emp-dept-tag {
+            background: #09094e;
+            color: white;
+            font-size: 10px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .emp-id-role {
+            flex: 1;
+            padding: 0 20px;
+            border-left: 1px solid #eee;
+            border-right: 1px solid #eee;
+        }
+        .emp-id-role p { margin: 2px 0; font-size: 14px; color: #555; }
+        .emp-id-role strong { color: #09094e; }
+        
+        .emp-contact-info {
+            flex: 1.2;
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .contact-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #666;
+        }
+        .contact-row i { color: #c02026; width: 14px; }
+        
+        .emp-actions {
+            flex: 0.5;
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        .btn-print-premium {
+            background: #fff;
+            color: #09094e;
+            border: 1px solid #09094e;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-print-premium:hover {
+            background: #09094e;
+            color: white;
+        }
+
+        .btn-add-modern {
+            background: #c02026;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Modal remains for Adding Employee */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: #ffffff;
+            border-radius: 12px;
+            width: 450px;
+            max-width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .modal-header {
+            padding: 20px;
+            background: #09094e;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: white; opacity: 0.7; }
+        .modal-body { padding: 25px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 13px; color: #444; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ddd; outline: none;
+        }
+        .btn-submit-modern {
+            width: 100%; background: #c02026; color: white; border: none; padding: 14px; border-radius: 6px; font-weight: bold; cursor: pointer;
+        }
+
+        @media print {
+            .header, .page-header-row, .btn-print-premium { display: none !important; }
+            .employee-card-horizontal { border: 2px solid #000 !important; margin-bottom: 20px; }
+            body.print-single-mode .employee-card-horizontal:not(.print-target) { display: none !important; }
+            body.print-single-mode .print-target { margin: 20% auto; width: 500px; transform: none !important; }
+        }
+
+        /* Active Status Indicator */
+        .active-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+            padding: 2px 10px;
+            border-radius: 12px;
+            vertical-align: middle;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .active-dot {
+            width: 7px;
+            height: 7px;
+            background-color: #2ecc71;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #2ecc71;
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(46, 204, 113, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
+    </style>
+</head>
+<body class="dark-module">
+    <div class="container">
+        <header class="header">
+            <h1 class="bank-title">GEARON BANGLADESH - PORTAL</h1>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="index.html"><i class="fas fa-arrow-left"></i> Dashboard</a></li>
+                    <li class="nav-item active"><a href="directory.html"><i class="fas fa-address-book"></i> Directory</a></li>
+                    <li class="nav-item" style="margin-left: auto;"><a href="#" onclick="PortalFeatures.logout()" style="color:#ff4757;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <div style="width: 100%;">
+                <div class="page-header-row">
+                    <h2 class="dark-module-title"><i class="fas fa-users"></i> Employee Directory</h2>
+                    <div class="directory-controls">
+                        <div class="filter-group">
+                            <select id="deptFilter" onchange="renderDirectory()">
+                                <option value="All">All Departments</option>
+                                <option value="Leadership">Leadership</option>
+                                <option value="R&D">R&D</option>
+                                <option value="Tech">Tech</option>
+                                <option value="B2B">B2B</option>
+                                <option value="Videography">Videography</option>
+                                <option value="Design">Design</option>
+                                <option value="Social Media">Social Media</option>
+                                <option value="HR">HR</option>
+                                <option value="Office Staff">Office Staff</option>
+                            </select>
+                        </div>
+                        <button class="btn-add-modern" id="addEmpBtn" onclick="openAddModal()">
+                            <i class="fas fa-user-plus"></i> Add Employee
+                        </button>
+                    </div>
+                </div>
+
+                <div id="directoryContainer" class="directory-list">
+                    <!-- Cards injected here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Add Employee Modal -->
+        <div class="modal-overlay" id="addEmpModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Register New Employee</h3>
+                    <button class="modal-close" onclick="closeAddModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="addEmpForm" onsubmit="addNewEmployee(event)">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="empName" required placeholder="Ex: John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select id="empDept" required>
+                                <option value="Leadership">Leadership</option>
+                                <option value="R&D">R&D</option>
+                                <option value="Tech">Tech</option>
+                                <option value="B2B">B2B</option>
+                                <option value="Videography">Videography</option>
+                                <option value="Design">Design</option>
+                                <option value="Social Media">Social Media</option>
+                                <option value="HR">HR</option>
+                                <option value="Office Staff">Office Staff</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Role / Designation</label>
+                            <input type="text" id="empRole" required placeholder="Ex: Senior Developer">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="empEmail" required placeholder="name@gearon.com.bd">
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number</label>
+                            <input type="text" id="empPhone" required placeholder="+880 1XXX-XXXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Group</label>
+                            <select id="empBlood" required>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-submit-modern">Save Employee</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="portal-features.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            PortalFeatures.checkAuth();
+            renderDirectory();
+            
+            const currentUser = PortalFeatures.getCurrentUser();
+            if (currentUser && (currentUser.role === 'HR' || currentUser.department === 'HR')) {
+                document.getElementById('addEmpBtn').style.display = 'flex';
+            }
+        });
+
+        function renderDirectory() {
+            const users = PortalFeatures.getUsers();
+            const filter = document.getElementById('deptFilter').value;
+            const container = document.getElementById('directoryContainer');
+            
+            container.innerHTML = '';
+            const filteredUsers = filter === 'All' ? users : users.filter(u => u.department === filter);
+            
+            if (filteredUsers.length === 0) {
+                container.innerHTML = '<div class="empty-state" style="text-align:center; padding:50px; color:#888;">No employees found.</div>';
+                return;
+            }
+            
+            filteredUsers.forEach(u => {
+                const initials = u.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                const isActive = PortalFeatures.isUserCheckedIn(u.id);
+                const statusHtml = isActive ? `<span class="active-status"><span class="active-dot"></span> Active</span>` : '';
+                
+                const card = document.createElement('div');
+                card.className = 'employee-card-horizontal';
+                card.id = `card-${u.id}`;
+                card.innerHTML = `
+                    <div class="emp-main-info">
+                        <div class="emp-profile-img">${initials}</div>
+                        <div class="emp-details">
+                            <h3>${u.name}${statusHtml}</h3>
+                            <span class="emp-dept-tag">${u.department}</span>
+                        </div>
+                    </div>
+                    <div class="emp-id-role">
+                        <p><strong>ID:</strong> ${u.id.toUpperCase()}</p>
+                        <p><strong>Role:</strong> ${u.role}</p>
+                    </div>
+                    <div class="emp-contact-info">
+                        <div class="contact-row"><i class="fas fa-envelope"></i> ${u.email || 'N/A'}</div>
+                        <div class="contact-row"><i class="fas fa-phone"></i> ${u.phone || 'N/A'}</div>
+                        <div class="contact-row"><i class="fas fa-tint"></i> Blood Group: <strong>${u.bloodGroup || 'N/A'}</strong></div>
+                    </div>
+                    <div class="emp-actions">
+                        <button class="btn-print-premium" onclick="printSingleCard('${u.id}')">
+                            <i class="fas fa-print"></i> Print ID
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function printSingleCard(userId) {
+            document.body.classList.add('print-single-mode');
+            document.getElementById('card-' + userId).classList.add('print-target');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('print-single-mode');
+                document.getElementById('card-' + userId).classList.remove('print-target');
+            }, 100);
+        }
+        
+        function openAddModal() { document.getElementById('addEmpModal').style.display = 'flex'; }
+        function closeAddModal() { document.getElementById('addEmpModal').style.display = 'none'; document.getElementById('addEmpForm').reset(); }
+        
+        function addNewEmployee(event) {
+            event.preventDefault();
+            const users = PortalFeatures.getUsers();
+            const newId = 'u' + (users.length + 1) + '_' + Math.floor(1000 + Math.random() * 9000);
+            
+            const newEmp = {
+                id: newId,
+                name: document.getElementById('empName').value,
+                department: document.getElementById('empDept').value,
+                role: document.getElementById('empRole').value,
+                email: document.getElementById('empEmail').value,
+                phone: document.getElementById('empPhone').value,
+                bloodGroup: document.getElementById('empBlood').value,
+                approved: true, // HR added employees are approved by default
+                password: 'gn' + Math.floor(1000 + Math.random() * 9000)
+            };
+            
+            users.push(newEmp);
+            localStorage.setItem('portal_users', JSON.stringify(users));
+            closeAddModal();
+            renderDirectory();
+            alert('Employee added with Password: ' + newEmp.password);
+        }
+    </script>
+</body>
+</html>
